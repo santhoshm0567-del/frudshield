@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FraudShield | Smart Fraud Detection</title>
+  <style>
+    :root {
+      --bg-primary: #0b1120;
+      --bg-secondary: #111827;
+      --bg-card: #1e293b;
+      --bg-input: #0f172a;
+      --border-color: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-primary: #10b981;
+      --accent-hover: #059669;
+      --accent-blue: #38bdf8;
+      --risk-low: #10b981;
+      --risk-med: #f59e0b;
+      --risk-high: #ef4444;
+      --radius: 12px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ================= AUTH SCREEN ================= */
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: radial-gradient(circle at top right, rgba(16, 185, 129, 0.12), transparent 40%),
+                  radial-gradient(circle at bottom left, rgba(56, 189, 248, 0.12), transparent 40%),
+                  var(--bg-primary);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 2.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .auth-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-blue));
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+    }
+
+    .auth-brand h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .auth-brand span {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-primary);
+      font-weight: 600;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-input);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 1.5rem;
+      border: 1px solid var(--border-color);
+    }
+
+    .auth-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 0.6rem;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .auth-tab.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .form-group {
+      margin-bottom: 1.1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 0.4rem;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      transition: border-color 0.2s;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+
+    .auth-options {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-label input[type="checkbox"] {
+      accent-color: var(--accent-primary);
+      width: 16px;
+      height: 16px;
+    }
+
+    .error-banner {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.25rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: #06281e;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      margin: 1.1rem 0;
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+      content: '';
+      flex: 1;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .auth-divider span {
+      padding: 0 0.75rem;
+    }
+
+    /* ================= NAVBAR ================= */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 17, 32, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.25rem;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent-primary);
+    }
+
+    .analyst-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .analyst-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+    }
+
+    .analyst-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--accent-primary);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.75rem;
+    }
+
+    .btn-logout {
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 0.4rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-logout:hover {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fff;
+    }
+
+    /* ================= MAIN LAYOUT ================= */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    section {
+      margin-bottom: 3rem;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 2.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      width: fit-content;
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--accent-primary);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .hero h2 {
+      font-size: 2rem;
+      line-height: 1.2;
+    }
+
+    .hero p {
+      color: var(--text-secondary);
+      max-width: 680px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+      margin-top: 1.25rem;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+    }
+
+    .stat-card .label {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .stat-card .value {
+      font-size: 1.85rem;
+      font-weight: 700;
+      margin: 0.35rem 0 0.15rem;
+    }
+
+    .stat-card .sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    /* ================= RISK DISTRIBUTION BAR CHART ================= */
+    .dist-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-top: 1.25rem;
+    }
+
+    .dist-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .dist-header h4 {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .dist-header span {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .dist-empty {
+      background: var(--bg-input);
+      border: 1px dashed var(--border-color);
+      border-radius: 8px;
+      padding: 1.25rem;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+    }
+
+    .stacked-bar {
+      width: 100%;
+      height: 14px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      margin-bottom: 1.25rem;
+      border: 1px solid var(--border-color);
+    }
+
+    .stacked-segment {
+      height: 100%;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dist-bars {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+
+    .dist-row {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+    }
+
+    .dist-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .dist-label {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .dist-metric {
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(51, 65, 85, 0.55);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .section-header h3 {
+      font-size: 1.35rem;
+    }
+
+    .section-header p {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    /* ================= ANALYZER GRID ================= */
+    .analyzer-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 900px) {
+      .analyzer-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 580px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .signals-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1rem;
+      margin: 1rem 0 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .signals-box-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+
+    .disclaimer {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 0.75rem;
+    }
+
+    /* ================= RESULT CARD ================= */
+    .result-placeholder {
+      height: 100%;
+      min-height: 320px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--text-secondary);
+      border: 1px dashed var(--border-color);
+      border-radius: 10px;
+      padding: 2rem;
+    }
+
+    .score-circle {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+      border: 6px solid var(--risk-low);
+      background: var(--bg-input);
+    }
+
+    .score-circle span {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .score-circle small {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .risk-badge {
+      display: inline-block;
+      padding: 0.3rem 0.9rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .risk-low { background: rgba(16, 185, 129, 0.16); color: var(--risk-low); }
+    .risk-med { background: rgba(245, 158, 11, 0.16); color: var(--risk-med); }
+    .risk-high { background: rgba(239, 68, 68, 0.16); color: var(--risk-high); }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      justify-content: center;
+      margin: 1rem 0;
+    }
+
+    .meta-pill {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      color: var(--text-primary);
+    }
+
+    .reasons-list {
+      list-style: none;
+      margin-top: 1rem;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .reasons-list li {
+      background: var(--bg-input);
+      padding: 0.6rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      border-left: 3px solid var(--accent-blue);
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    /* ================= HISTORY TABLE ================= */
+    .table-wrapper {
+      overflow-x: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 0.9rem 1rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    th {
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    footer {
+      border-top: 1px solid var(--border-color);
+      padding: 1.5rem;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= AUTHENTICATION GATE ================= -->
+  <div id="authScreen" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-icon">🛡</div>
+        <div>
+          <span>Smart Fraud Detection</span>
+          <h1>FraudShield</h1>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tabSignIn" onclick="switchAuthMode('signin')">Sign In</button>
+        <button type="button" class="auth-tab" id="tabSignUp" onclick="switchAuthMode('signup')">Sign Up</button>
+      </div>
+
+      <div id="authError" class="error-banner hidden"></div>
+
+      <form id="authForm" novalidate>
+        <div class="form-group hidden" id="nameFieldGroup">
+          <label for="analystName">Analyst Full Name</label>
+          <input type="text" id="analystName" class="form-control" placeholder="e.g., Aarav Sharma" />
+        </div>
+
+        <div class="form-group">
+          <label for="analystEmail">Email or Analyst ID</label>
+          <input type="email" id="analystEmail" class="form-control" placeholder="analyst@fraudshield.in" required />
+        </div>
+
+        <div class="form-group">
+          <label for="analystPassword">Password</label>
+          <input type="password" id="analystPassword" class="form-control" placeholder="••••••••" required />
+        </div>
+
+        <div class="auth-options">
+          <label class="checkbox-label">
+            <input type="checkbox" id="rememberMe" checked />
+            <span>Remember me</span>
+          </label>
+          <span>Role: Risk Analyst</span>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="authSubmitBtn">Sign In to Console →</button>
+      </form>
+
+      <div class="auth-divider"><span>OR</span></div>
+
+      <button type="button" class="btn btn-secondary btn-block" onclick="loginAsDemo()">
+        Continue as Demo Analyst
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= MAIN APPLICATION ================= -->
+  <div id="appShell" class="hidden">
+    <header>
+      <div class="nav-container">
+        <a href="#top" class="nav-brand">
+          <div class="brand-icon" style="width:34px;height:34px;font-size:1.1rem;">🛡</div>
+          <div>
+            <strong>FraudShield</strong>
+            <div style="font-size:0.68rem;color:var(--accent-primary);letter-spacing:0.06em;">SMART FRAUD DETECTION</div>
+          </div>
+        </a>
+
+        <nav class="nav-links">
+          <a href="#dashboard">Dashboard</a>
+          <a href="#analyzer">Fraud Detection</a>
+          <a href="#history">History</a>
+          <a href="#about">About</a>
+        </nav>
+
+        <div class="analyst-controls">
+          <div class="analyst-badge" title="Authenticated Analyst Session">
+            <div class="analyst-avatar" id="navAvatar">DA</div>
+            <div>
+              <div id="navAnalystName" style="font-weight:600;line-height:1.1;">Demo Analyst</div>
+              <div id="navAnalystEmail" style="font-size:0.7rem;color:var(--text-secondary);">demo@fraudshield.in</div>
+            </div>
+          </div>
+          <button type="button" class="btn-logout" onclick="logoutUser()">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- HERO -->
+      <section class="hero">
+        <div class="badge-pill">✦ Rule-Based Risk Engine Active</div>
+        <h2>Stay one step ahead of digital fraud.</h2>
+        <p>
+          FraudShield evaluates payment channel attributes, device fingerprints, geographic anomalies across Indian states, and behavioral velocity signals to flag suspicious transactions for analyst review.
+        </p>
+        <div>
+          <a href="#analyzer" class="btn btn-primary">Analyze a transaction →</a>
+        </div>
+      </section>
+
+      <!-- DASHBOARD OVERVIEW -->
+      <section id="dashboard">
+        <div class="section-header">
+          <div>
+            <h3>Dashboard Overview</h3>
+            <p>Live summary of transactions analyzed in this browser session.</p>
+          </div>
+          <button type="button" class="btn btn-secondary" onclick="resetDemoData()">Reset demo data</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="label"><span>Total analyzed</span><span>🔐</span></div>
+            <div class="value" id="statTotal">0</div>
+            <div class="sub">All demo transactions</div>
+          </div>
+          <div class="stat-card">
+            <div class="label"><span>High risk</span><span>🚨</span></div>
+            <div class="value" id="statHigh" style="color:var(--risk-high);">0</div>
+            <div class="sub">Requires immediate hold</div>
+          </div>
+          <div class="stat-card">
+            <div class="label"><span>Needs review</span><span>⚑</span></div>
+            <div class="value" id="statMed" style="color:var(--risk-med);">0</div>
+            <div class="sub">Moderate risk signals</div>
+          </div>
+          <div class="stat-card">
+            <div class="label"><span>Low risk</span><span>✓</span></div>
+            <div class="value" id="statLow" style="color:var(--risk-low);">0</div>
+            <div class="sub">Normal baseline activity</div>
+          </div>
+        </div>
+
+        <!-- RISK DISTRIBUTION BAR CHART -->
+        <div class="dist-card" id="riskDistributionCard">
+          <div class="dist-header">
+            <h4>Risk Distribution</h4>
+            <span id="distSummaryText">Breakdown of analyzed demo transactions</span>
+          </div>
+
+          <div id="distEmptyState" class="dist-empty">
+            No transactions analyzed yet. Run a sample transaction below to visualize risk distribution.
+          </div>
+
+          <div id="distChartContent" class="hidden">
+            <!-- Combined Stacked Share Bar -->
+            <div class="stacked-bar" aria-label="Overall risk share bar">
+              <div class="stacked-segment" id="stackHigh" style="background:var(--risk-high);width:0%;"></div>
+              <div class="stacked-segment" id="stackMed" style="background:var(--risk-med);width:0%;"></div>
+              <div class="stacked-segment" id="stackLow" style="background:var(--risk-low);width:0%;"></div>
+            </div>
+
+            <!-- Individual Category Bars -->
+            <div class="dist-bars">
+              <div class="dist-row">
+                <div class="dist-row-top">
+                  <span class="dist-label"><span class="dot" style="background:var(--risk-high);"></span>High Risk (65–100)</span>
+                  <span class="dist-metric" id="barHighLabel">0 (0%)</span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" id="barHighFill" style="background:var(--risk-high);"></div>
+                </div>
+              </div>
+
+              <div class="dist-row">
+                <div class="dist-row-top">
+                  <span class="dist-label"><span class="dot" style="background:var(--risk-med);"></span>Needs Review (35–64)</span>
+                  <span class="dist-metric" id="barMedLabel">0 (0%)</span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" id="barMedFill" style="background:var(--risk-med);"></div>
+                </div>
+              </div>
+
+              <div class="dist-row">
+                <div class="dist-row-top">
+                  <span class="dist-label"><span class="dot" style="background:var(--risk-low);"></span>Low Risk (0–34)</span>
+                  <span class="dist-metric" id="barLowLabel">0 (0%)</span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" id="barLowFill" style="background:var(--risk-low);"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FRAUD DETECTION ANALYZER -->
+      <section id="analyzer">
+        <div class="section-header">
+          <div>
+            <h3>Fraud Detection Analyzer</h3>
+            <p>Use fictional sample data only. Do not enter real account, card, PIN, or OTP details.</p>
+          </div>
+        </div>
+
+        <div class="analyzer-grid">
+          <!-- INPUT FORM -->
+          <div class="card">
+            <form id="fraudForm">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="txAmount">Transaction Amount (₹)</label>
+                  <input type="number" id="txAmount" class="form-control" min="1" step="any" value="12500" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="txType">Transaction Type</label>
+                  <select id="txType" class="form-control" onchange="handleTxTypeChange()">
+                    <option value="UPI / Instant Transfer">UPI / Instant Transfer</option>
+                    <option value="Credit Card">Credit Card</option>
+                    <option value="Debit Card">Debit Card</option>
+                    <option value="ATM Withdrawal">ATM Withdrawal</option>
+                    <option value="Net Banking">Net Banking</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="deviceType">Device Type</label>
+                  <select id="deviceType" class="form-control">
+                    <option value="Mobile Phone">Mobile Phone</option>
+                    <option value="Laptop">Laptop</option>
+                    <option value="Desktop Monitor">Desktop Monitor</option>
+                    <option value="ATM Terminal">ATM Terminal</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="merchantCategory">Merchant Category</label>
+                  <select id="merchantCategory" class="form-control">
+                    <option value="Retail">Retail & Groceries</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Travel">Travel & Hospitality</option>
+                    <option value="High-Risk / Crypto">High-Risk / Crypto</option>
+                    <option value="Cash Withdrawal">Cash Withdrawal</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="txState">Transaction Location (State / UT)</label>
+                  <select id="txState" class="form-control">
+                    <option value="Karnataka" selected>Karnataka (Home State)</option>
+                    <option value="Maharashtra">Maharashtra</option>
+                    <option value="Delhi">Delhi</option>
+                    <option value="Tamil Nadu">Tamil Nadu</option>
+                    <option value="Telangana">Telangana</option>
+                    <option value="West Bengal">West Bengal</option>
+                    <option value="Gujarat">Gujarat</option>
+                    <option value="Rajasthan">Rajasthan</option>
+                    <option value="Uttar Pradesh">Uttar Pradesh</option>
+                    <option value="Kerala">Kerala</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="txTime">Transaction Time Window</label>
+                  <select id="txTime" class="form-control">
+                    <option value="Normal Hours">Normal Hours (06:00 – 23:00)</option>
+                    <option value="Late Night">Late Night (23:00 – 05:59)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="txFrequency">Transactions in Last Hour (Velocity)</label>
+                <input type="number" id="txFrequency" class="form-control" min="1" max="50" value="1" required />
+              </div>
+
+              <div class="signals-box">
+                <div class="signals-box-title">Additional Risk Signals</div>
+                <label class="checkbox-label">
+                  <input type="checkbox" id="isInternational" />
+                  <span>International / Cross-Border Routing</span>
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" id="isNewDevice" />
+                  <span>Unrecognised / New Device Fingerprint</span>
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" id="isUnusualAuth" />
+                  <span>Unusual Verification Activity (Multiple OTP / PIN retries)</span>
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" id="isUnknownMerchant" />
+                  <span>First-time / Unverified Merchant</span>
+                </label>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block">Analyze transaction →</button>
+              <p class="disclaimer">
+                Educational prototype only. Scoring thresholds are illustrative and not based on a bank's live production model.
+              </p>
+            </form>
+          </div>
+
+          <!-- ANALYSIS RESULT -->
+          <div class="card" id="resultCard">
+            <div id="resultPlaceholder" class="result-placeholder">
+              <div style="font-size:2rem;margin-bottom:0.5rem;">📊</div>
+              <strong>Waiting for transaction</strong>
+              <p style="font-size:0.88rem;margin-top:0.35rem;">
+                Complete the transaction details form and select <em>Analyze transaction</em> to view the risk breakdown.
+              </p>
+            </div>
+
+            <div id="resultContent" class="hidden" style="text-align:center;">
+              <div class="score-circle" id="scoreCircle">
+                <span id="scoreValue">0</span>
+                <small>/ 100</small>
+              </div>
+              <div class="risk-badge risk-low" id="riskLevelBadge">Low Risk</div>
+
+              <div class="meta-pills" id="resultMetaPills"></div>
+
+              <p id="recommendedAction" style="font-size:0.9rem;color:var(--text-secondary);margin-top:0.5rem;"></p>
+
+              <ul class="reasons-list" id="reasonsList"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DETECTION HISTORY -->
+      <section id="history">
+        <div class="section-header">
+          <div>
+            <h3>Detection History</h3>
+            <p>Previously analyzed sample transactions from this session.</p>
+          </div>
+          <button type="button" class="btn btn-secondary" onclick="clearHistory()">Clear history</button>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Reference</th>
+                <th>Amount</th>
+                <th>Type & Device</th>
+                <th>State / Location</th>
+                <th>Risk Score</th>
+                <th>Risk Level</th>
+                <th>Key Signals</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody">
+              <tr>
+                <td colspan="7" style="text-align:center;color:var(--text-secondary);padding:1.75rem;">
+                  No transaction history yet. Analyze a sample transaction first.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ABOUT -->
+      <section id="about">
+        <div class="card">
+          <h3 style="margin-bottom:0.5rem;">About FraudShield</h3>
+          <p style="color:var(--text-secondary);font-size:0.92rem;">
+            FraudShield is an interactive front-end prototype built with HTML5, CSS3, and JavaScript. It demonstrates transparent rule-based scoring across payment channels, device telemetry, Indian state-level geolocation, and behavioral velocity to assist fraud analysts in prioritizing alerts.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      🛡 FraudShield · Student Project Prototype · Built with HTML, CSS and JavaScript
+    </footer>
+  </div>
+
+  <script>
+    const SESSION_KEY = 'fraudshield_analyst_session';
+    let authMode = 'signin';
+    let transactions = [];
+
+    // ================= AUTHENTICATION LOGIC =================
+    function switchAuthMode(mode) {
+      authMode = mode;
+      const tabSignIn = document.getElementById('tabSignIn');
+      const tabSignUp = document.getElementById('tabSignUp');
+      const nameGroup = document.getElementById('nameFieldGroup');
+      const submitBtn = document.getElementById('authSubmitBtn');
+      const errorBox = document.getElementById('authError');
+
+      errorBox.classList.add('hidden');
+
+      if (mode === 'signup') {
+        tabSignUp.classList.add('active');
+        tabSignIn.classList.remove('active');
+        nameGroup.classList.remove('hidden');
+        submitBtn.textContent = 'Create Analyst Account →';
+      } else {
+        tabSignIn.classList.add('active');
+        tabSignUp.classList.remove('active');
+        nameGroup.classList.add('hidden');
+        submitBtn.textContent = 'Sign In to Console →';
+      }
+    }
+
+    function showAuthError(msg) {
+      const errorBox = document.getElementById('authError');
+      errorBox.textContent = msg;
+      errorBox.classList.remove('hidden');
+    }
+
+    function validateEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    document.getElementById('authForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const nameInput = document.getElementById('analystName').value.trim();
+      const email = document.getElementById('analystEmail').value.trim();
+      const password = document.getElementById('analystPassword').value;
+      const remember = document.getElementById('rememberMe').checked;
+
+      if (authMode === 'signup' && nameInput.length < 2) {
+        return showAuthError('Please enter your full name (at least 2 characters).');
+      }
+      if (!email || !validateEmail(email)) {
+        return showAuthError('Please enter a valid email address (e.g., analyst@fraudshield.in).');
+      }
+      if (!password || password.length < 6) {
+        return showAuthError('Password must be at least 6 characters long.');
+      }
+
+      const derivedName = authMode === 'signup'
+        ? nameInput
+        : email.split('@')[0].replace(/[._-]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+
+      completeLogin({ name: derivedName, email }, remember);
+    });
+
+    function loginAsDemo() {
+      completeLogin({ name: 'Demo Analyst', email: 'demo.analyst@fraudshield.in' }, true);
+    }
+
+    function completeLogin(user, remember) {
+      const storage = remember ? localStorage : sessionStorage;
+      localStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
+      storage.setItem(SESSION_KEY, JSON.stringify(user));
+
+      renderUserHeader(user);
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+    }
+
+    function renderUserHeader(user) {
+      document.getElementById('navAnalystName').textContent = user.name;
+      document.getElementById('navAnalystEmail').textContent = user.email;
+      const initials = user.name
+        .split(' ')
+        .map(part => part[0])
+        .join('')
+        .toUpperCase()
+        .slice(0, 2);
+      document.getElementById('navAvatar').textContent = initials || 'FS';
+    }
+
+    function logoutUser() {
+      localStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+      document.getElementById('analystPassword').value = '';
+    }
+
+    // Restore session on load if present
+    (function initSession() {
+      const saved = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
+      if (saved) {
+        try {
+          const user = JSON.parse(saved);
+          if (user && user.email) {
+            renderUserHeader(user);
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('appShell').classList.remove('hidden');
+          }
+        } catch (_) {}
+      }
+    })();
+
+    // ================= FORM INTERACTION =================
+    function handleTxTypeChange() {
+      const txType = document.getElementById('txType').value;
+      const deviceSelect = document.getElementById('deviceType');
+      const categorySelect = document.getElementById('merchantCategory');
+
+      if (txType === 'ATM Withdrawal') {
+        deviceSelect.value = 'ATM Terminal';
+        deviceSelect.disabled = true;
+        categorySelect.value = 'Cash Withdrawal';
+      } else {
+        deviceSelect.disabled = false;
+        if (deviceSelect.value === 'ATM Terminal') {
+          deviceSelect.value = 'Mobile Phone';
+        }
+      }
+    }
+
+    // ================= RISK SCORING ENGINE =================
+    document.getElementById('fraudForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const amount = parseFloat(document.getElementById('txAmount').value) || 0;
+      const txType = document.getElementById('txType').value;
+      const deviceType = document.getElementById('deviceType').value;
+      const category = document.getElementById('merchantCategory').value;
+      const state = document.getElementById('txState').value;
+      const txTime = document.getElementById('txTime').value;
+      const frequency = parseInt(document.getElementById('txFrequency').value, 10) || 1;
+
+      const isInternational = document.getElementById('isInternational').checked;
+      const isNewDevice = document.getElementById('isNewDevice').checked;
+      const isUnusualAuth = document.getElementById('isUnusualAuth').checked;
+      const isUnknownMerchant = document.getElementById('isUnknownMerchant').checked;
+
+      let score = 5; // Baseline risk
+      const reasons = [];
+
+      // 1. Amount thresholds (adjusted for ATM vs Digital)
+      if (txType === 'ATM Withdrawal' && amount >= 25000) {
+        score += 24;
+        reasons.push({ label: 'High-value ATM cash withdrawal (≥ ₹25,000)', pts: '+24' });
+      } else if (amount >= 100000) {
+        score += 28;
+        reasons.push({ label: 'Very high transaction amount (≥ ₹1,00,000)', pts: '+28' });
+      } else if (amount >= 40000) {
+        score += 15;
+        reasons.push({ label: 'Elevated transaction amount (≥ ₹40,000)', pts: '+15' });
+      }
+
+      // 2. Device-to-Transaction Mismatch
+      if (txType !== 'ATM Withdrawal' && deviceType === 'ATM Terminal') {
+        score += 30;
+        reasons.push({ label: `Device mismatch (${txType} on ATM Terminal)`, pts: '+30' });
+      } else if (txType === 'UPI / Instant Transfer' && deviceType === 'Desktop Monitor') {
+        score += 10;
+        reasons.push({ label: 'Uncommon channel combination (UPI on Desktop)', pts: '+10' });
+      }
+
+      // 3. Geographic & Cross-Border Rules
+      if (isInternational) {
+        score += 25;
+        reasons.push({ label: 'International / cross-border routing flagged', pts: '+25' });
+      }
+      if (state !== 'Karnataka') {
+        score += 12;
+        reasons.push({ label: `Out-of-state location detected (${state})`, pts: '+12' });
+      }
+
+      // 4. Merchant Category Risk
+      if (category === 'High-Risk / Crypto') {
+        score += 20;
+        reasons.push({ label: 'High-risk / Crypto merchant category', pts: '+20' });
+      } else if (category === 'Electronics' && amount >= 30000) {
+        score += 10;
+        reasons.push({ label: 'High-ticket electronics purchase', pts: '+10' });
+      }
+
+      // 5. Time & Velocity Signals
+      if (txTime === 'Late Night') {
+        score += 14;
+        reasons.push({ label: 'Late-night transaction window (23:00–05:59)', pts: '+14' });
+      }
+      if (frequency >= 5) {
+        score += 22;
+        reasons.push({ label: `High velocity burst (${frequency} txns/hour)`, pts: '+22' });
+      } else if (frequency >= 3) {
+        score += 12;
+        reasons.push({ label: `Elevated hourly frequency (${frequency} txns/hour)`, pts: '+12' });
+      }
+
+      // 6. Additional Warning Checkboxes
+      if (isNewDevice) {
+        score += 16;
+        reasons.push({ label: 'Unrecognised / new device fingerprint', pts: '+16' });
+      }
+      if (isUnusualAuth) {
+        score += 18;
+        reasons.push({ label: 'Unusual verification / OTP retry pattern', pts: '+18' });
+      }
+      if (isUnknownMerchant) {
+        score += 12;
+        reasons.push({ label: 'First-time or unverified merchant', pts: '+12' });
+      }
+
+      score = Math.min(100, score);
+
+      let level = 'Low Risk';
+      let levelClass = 'risk-low';
+      let colorHex = 'var(--risk-low)';
+      let action = 'Approve normally. Standard passive monitoring applies.';
+
+      if (score >= 65) {
+        level = 'High Risk';
+        levelClass = 'risk-high';
+        colorHex = 'var(--risk-high)';
+        action = 'Hold transaction immediately and trigger step-up customer verification.';
+      } else if (score >= 35) {
+        level = 'Needs Review';
+        levelClass = 'risk-med';
+        colorHex = 'var(--risk-med)';
+        action = 'Queue for manual analyst review or send secondary confirmation prompt.';
+      }
+
+      if (reasons.length === 0) {
+        reasons.push({ label: 'Consistent with normal home-state baseline behavior', pts: '+5' });
+      }
+
+      const locationLabel = isInternational ? `${state} (Cross-Border)` : state;
+      const record = {
+        ref: 'FS-' + Math.floor(100000 + Math.random() * 900000),
+        amount,
+        txType,
+        deviceType,
+        locationLabel,
+        category,
+        score,
+        level,
+        levelClass,
+        colorHex,
+        action,
+        reasons
+      };
+
+      transactions.unshift(record);
+      renderResult(record);
+      updateDashboard();
+      renderHistory();
+    });
+
+    function renderResult(rec) {
+      document.getElementById('resultPlaceholder').classList.add('hidden');
+      document.getElementById('resultContent').classList.remove('hidden');
+
+      const circle = document.getElementById('scoreCircle');
+      circle.style.borderColor = rec.colorHex;
+      document.getElementById('scoreValue').textContent = rec.score;
+      document.getElementById('scoreValue').style.color = rec.colorHex;
+
+      const badge = document.getElementById('riskLevelBadge');
+      badge.textContent = rec.level;
+      badge.className = `risk-badge ${rec.levelClass}`;
+
+      document.getElementById('resultMetaPills').innerHTML = `
+        <span class="meta-pill">💳 ${rec.txType}</span>
+        <span class="meta-pill">📱 ${rec.deviceType}</span>
+        <span class="meta-pill">📍 ${rec.locationLabel}</span>
+        <span class="meta-pill">🏷 ${rec.category}</span>
+      `;
+
+      document.getElementById('recommendedAction').textContent = rec.action;
+
+      const list = document.getElementById('reasonsList');
+      list.innerHTML = rec.reasons
+        .map(r => `<li><span>${r.label}</span><strong style="color:var(--accent-blue);">${r.pts}</strong></li>`)
+        .join('');
+    }
+
+    function updateDashboard() {
+      const total = transactions.length;
+      const high = transactions.filter(t => t.level === 'High Risk').length;
+      const med = transactions.filter(t => t.level === 'Needs Review').length;
+      const low = transactions.filter(t => t.level === 'Low Risk').length;
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statHigh').textContent = high;
+      document.getElementById('statMed').textContent = med;
+      document.getElementById('statLow').textContent = low;
+
+      const emptyState = document.getElementById('distEmptyState');
+      const chartContent = document.getElementById('distChartContent');
+      const summaryText = document.getElementById('distSummaryText');
+
+      if (total === 0) {
+        emptyState.classList.remove('hidden');
+        chartContent.classList.add('hidden');
+        summaryText.textContent = 'Breakdown of analyzed demo transactions';
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      chartContent.classList.remove('hidden');
+      summaryText.textContent = `Based on ${total} analyzed transaction${total === 1 ? '' : 's'}`;
+
+      const highPct = Math.round((high / total) * 100);
+      const medPct = Math.round((med / total) * 100);
+      const lowPct = Math.round((low / total) * 100);
+
+      // Update stacked bar
+      document.getElementById('stackHigh').style.width = `${(high / total) * 100}%`;
+      document.getElementById('stackMed').style.width = `${(med / total) * 100}%`;
+      document.getElementById('stackLow').style.width = `${(low / total) * 100}%`;
+
+      // Update individual bars & labels
+      document.getElementById('barHighFill').style.width = `${highPct}%`;
+      document.getElementById('barHighLabel').textContent = `${high} (${highPct}%)`;
+
+      document.getElementById('barMedFill').style.width = `${medPct}%`;
+      document.getElementById('barMedLabel').textContent = `${med} (${medPct}%)`;
+
+      document.getElementById('barLowFill').style.width = `${lowPct}%`;
+      document.getElementById('barLowLabel').textContent = `${low} (${lowPct}%)`;
+    }
+
+    function renderHistory() {
+      const tbody = document.getElementById('historyTableBody');
+      if (transactions.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align:center;color:var(--text-secondary);padding:1.75rem;">
+              No transaction history yet. Analyze a sample transaction first.
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = transactions.map(t => `
+        <tr>
+          <td><strong>${t.ref}</strong></td>
+          <td>₹${t.amount.toLocaleString('en-IN')}</td>
+          <td>
+            <div>${t.txType}</div>
+            <small style="color:var(--text-secondary);">${t.deviceType}</small>
+          </td>
+          <td>${t.locationLabel}</td>
+          <td><strong>${t.score}</strong> / 100</td>
+          <td><span class="risk-badge ${t.levelClass}">${t.level}</span></td>
+          <td style="max-width:260px;font-size:0.82rem;color:var(--text-secondary);">
+            ${t.reasons.map(r => r.label).join(' • ')}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function clearHistory() {
+      transactions = [];
+      updateDashboard();
+      renderHistory();
+      document.getElementById('resultContent').classList.add('hidden');
+      document.getElementById('resultPlaceholder').classList.remove('hidden');
+    }
+
+    function resetDemoData() {
+      clearHistory();
+      document.getElementById('fraudForm').reset();
+      handleTxTypeChange();
+    }
+  </script>
+</body>
+</html>
